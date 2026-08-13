@@ -44,8 +44,9 @@
 
 `references/agent-prompt.md` 是一份可直接复用的**飞书求职信息搜集 / 管理 Agent** operative prompt：
 求职目标、铁律、岗位方向 8 类判定、录入规则、链接读取降级、内推录入、多岗位拆分、
-状态下一步、输出格式。权威原文在用户飞书文档：
+状态下一步、输出格式。权威prompt原文在用户飞书文档：
 `https://mcnub3467mno.feishu.cn/docx/XDNGdCLe9o1E6FxS6QMcP5EXn6b`
+飞书秋招信息管理表格：https://mcnub3467mno.feishu.cn/base/SFE8bXdNJaxbt3srksFcuzQAnTh?table=ldx7we3QgOJs5qee 内含新旧两版prompt以及使用手册，直接用prompt v2就行
 
 ## 怎么用这个 Skill
 

@@ -69,7 +69,7 @@ career-workbench-builder/
 │   ├── pitfalls.md          # 避坑清单（含遗忘飞书元教训）+ 进阶 + 建议
 │   ├── architecture.md      # 文件树、Schema、路由（飞书为数据源）
 │   └── build-manual.template.md
-├── assets/                  # app_skeleton.py / index_skeleton.html / theme-hp.css
+├── assets/                  # app_skeleton.py / index_skeleton.html / theme.css
 └── README.md
 ```
 

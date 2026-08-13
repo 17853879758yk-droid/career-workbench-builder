@@ -17,7 +17,7 @@
 <project>/
 ├── app.py                 # Flask 后端（含 /api/sync、/api/jobs/<rid>/stage 写回飞书）
 ├── index.html             # 单页 app（内联 CSS/JS）
-├── theme-hp.css           # 共享主题
+├── theme.css           # 共享主题
 ├── data/                  # 本机私有（≠ 真相源）
 │   ├── profile.json       # 基本信息 + 自定义（本地）
 │   ├── experiences.json   # STAR 故事卡（本地）
@@ -52,8 +52,8 @@ def save_json(p, d):
 
 @app.route("/")
 def index(): return send_file(os.path.join(BASE, "index.html"))
-@app.route("/theme-hp.css")
-def theme(): return send_file(os.path.join(BASE, "theme-hp.css"))
+@app.route("/theme.css")
+def theme(): return send_file(os.path.join(BASE, "theme.css"))
 
 # —— 飞书同步（核心）：拉两表写 cache.json；失败抛异常由上层降级 ——
 def feishu_pull(table_id): ...   # lark-cli / open api bitable.records.list

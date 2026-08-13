@@ -5,25 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{PROJECT_NAME}} · {{USER_NAME}} 的求职驾驶舱</title>
 <style>
-  @import url('/theme-hp.css');   /* 共享主题：改主题只改这一个文件 */
+  @import url('/theme.css');   /* 共享主题：改主题只改这一个文件 */
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--text)}
   /* —— 顶栏 —— */
   header{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--panel);
-    border-bottom:3px solid var(--wood);box-shadow:var(--shadow)}
-  header .logo{font-size:20px;font-weight:bold;color:var(--wood-d)}
+    border-bottom:3px solid var(--accent);box-shadow:var(--shadow)}
+  header .logo{font-size:20px;font-weight:bold;color:var(--accent-d)}
   header .who{margin-left:auto;color:var(--muted);font-size:13px}
   /* —— 导航 —— */
   nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;background:var(--panel2);border-bottom:2px solid var(--line)}
-  nav button{font:inherit;cursor:pointer;padding:7px 13px;border:2px solid var(--wood);border-radius:10px;
-    background:var(--panel);color:var(--wood-d)}
-  nav button.active{background:var(--wood);color:#fff}
+  nav button{font:inherit;cursor:pointer;padding:7px 13px;border:2px solid var(--accent);border-radius:10px;
+    background:var(--panel);color:var(--accent-d)}
+  nav button.active{background:var(--accent);color:#fff}
   /* —— section 切换 —— */
   .section{display:none;padding:18px;max-width:1100px;margin:0 auto}
   .section.active{display:block}
   .hint{background:var(--panel2);border:2px dashed var(--line);border-radius:12px;padding:12px 14px;
     color:var(--muted);font-size:13px;margin-bottom:14px}
-  .btn{font:inherit;cursor:pointer;padding:7px 13px;border:2px solid var(--wood);border-radius:10px;background:var(--panel);color:var(--wood-d)}
+  .btn{font:inherit;cursor:pointer;padding:7px 13px;border:2px solid var(--accent);border-radius:10px;background:var(--panel);color:var(--accent-d)}
   .btn.sm{padding:5px 10px;font-size:13px}
   .btn.green{background:var(--green);color:#fff;border-color:var(--green-d)}
   .btn.orange{background:var(--orange);color:#fff;border-color:var(--orange-d)}
@@ -33,17 +33,17 @@
   textarea{min-height:90px;width:100%}
   /* —— subtabs —— */
   .subtabs{display:flex;gap:6px;margin-bottom:12px}
-  .subtabs button{font:inherit;cursor:pointer;padding:6px 12px;border:2px solid var(--wood);border-radius:9px;background:var(--panel)}
-  .subtabs button.active{background:var(--wood);color:#fff}
+  .subtabs button{font:inherit;cursor:pointer;padding:6px 12px;border:2px solid var(--accent);border-radius:9px;background:var(--panel)}
+  .subtabs button.active{background:var(--accent);color:#fff}
   /* —— JD 分析方式切换（复制 Prompt / 调 API） —— */
   .jd-mode{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
-  .jd-mode .seg{font:inherit;cursor:pointer;padding:6px 12px;border:2px solid var(--wood);border-radius:9px;background:var(--panel)}
-  .jd-mode .seg.active{background:var(--wood);color:#fff}
+  .jd-mode .seg{font:inherit;cursor:pointer;padding:6px 12px;border:2px solid var(--accent);border-radius:9px;background:var(--panel)}
+  .jd-mode .seg.active{background:var(--accent);color:#fff}
   /* —— 折叠通用 —— */
   .jd-toggle{cursor:pointer;color:var(--gold-d);font-size:13px;user-select:none;margin-left:auto}
   .jd-collapse.collapsed{display:none}
   /* —— 公司 / 岗位卡 —— */
-  .jd-co{border:2px solid var(--wood);border-radius:14px;background:var(--panel);margin-bottom:14px;padding:12px 14px;box-shadow:var(--shadow)}
+  .jd-co{border:2px solid var(--accent);border-radius:14px;background:var(--panel);margin-bottom:14px;padding:12px 14px;box-shadow:var(--shadow)}
   .jd-co-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .jd-co-head .nm{font-weight:bold;font-size:15px}
   .jd-co-head .note{color:var(--muted);font-size:12px}
@@ -58,9 +58,9 @@
   .acts2,.acts3{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
   .jd-addpos{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
   .jd-add-co{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-  .out{white-space:pre-wrap;background:#fbf6e8;border:2px solid var(--wood);border-radius:12px;padding:12px;font-size:13px;line-height:1.7;margin-top:8px}
+  .out{white-space:pre-wrap;background:#f5f7fb;border:2px solid var(--accent);border-radius:12px;padding:12px;font-size:13px;line-height:1.7;margin-top:8px}
   /* —— 看板 —— */
-  .jd-board-company{border:2px solid var(--wood);border-radius:14px;background:var(--panel);margin-bottom:16px;padding:14px;box-shadow:var(--shadow)}
+  .jd-board-company{border:2px solid var(--accent);border-radius:14px;background:var(--panel);margin-bottom:16px;padding:14px;box-shadow:var(--shadow)}
   .ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .ch .cnt{margin-left:auto;font-size:12px;color:var(--muted)}
   .jd-board-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
@@ -75,14 +75,14 @@
   .gap-row .tag{display:inline-block;background:var(--gold);color:#fff;border-radius:6px;padding:1px 7px;font-size:11px;margin-left:6px}
   .stat{font-size:13px;color:var(--muted);margin-bottom:10px}
   /* —— toast —— */
-  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--wood-d);color:#fff;
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--accent-d);color:#fff;
     padding:10px 18px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
   .toast.show{opacity:1}
 </style>
 </head>
 <body>
 <header>
-  <span class="logo">🚉 {{PROJECT_NAME}}</span>
+  <span class="logo">{{PROJECT_NAME}}</span>
   <span class="who">{{USER_NAME}} 的求职驾驶舱</span>
 </header>
 

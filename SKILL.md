@@ -36,7 +36,7 @@ agent_created: true
    - 如果用户没有，先引导按 `references/table-schema.md` 建表，再继续。
    - 记录为 `{{FEISHU_BASE}}` `{{FEISHU_APP_PASSWORD}}`。
 
-2. **视觉主题 / 风格** —— HP 魔法学院风 / 星露谷风 / 简约浅色 / 暗色仪表盘 / 自定义。
+2. **视觉主题 / 风格** —— 简约浅色 / 暗色仪表盘 / 柔和卡片风 / 自定义。
    记录为 `{{THEME}}` `{{THEME_NOTES}}`。
 
 3. **岗位分析的 AI 模型** —— GPT / Claude / 豆包 / Kimi / 用户自己决定。
@@ -61,7 +61,7 @@ agent_created: true
 - 前端 `index.html`：单文件 SPA（内联 CSS/JS，零外部依赖），nav → `<section>` 切换。
 - 共享主题 `theme-*.css`：`:root` 变量抽出来，运行时 `@import`。
 - **默认数据来自飞书**；`cache.json` 只是本地缓存 / 离线降级，**不是真相源**。
-- 模板见 `assets/`（`app_skeleton.py` / `index_skeleton.html` / `theme-hp.css`），其中 app_skeleton 的 sync 段是占位，需按 `references/feishu-setup.md` 接真实 lark 调用。
+- 模板见 `assets/`（`app_skeleton.py` / `index_skeleton.html` / `theme.css`），其中 app_skeleton 的 sync 段是占位，需按 `references/feishu-setup.md` 接真实 lark 调用。
 
 ### Phase 2 — 按所选模块构建
 依据 `{{MODULES}}` 从 `references/module-recipes.md` 取配方逐一落地：
@@ -119,7 +119,7 @@ Phase 0 未解析，Phase 1 替换为用户答案，可移植文档里保留为�
 
 - `app_skeleton.py` —— 可运行 Flask 后端骨架（**sync 段为飞书占位**，按 feishu-setup 接真实调用）。
 - `index_skeleton.html` —— 完整 SPA 外壳（岗位决策全套 bug 已修复；含 API 模式开关）。
-- `theme-hp.css` —— 共享主题（HP 羊皮纸风，可按 `{{THEME}}` 换皮）。
+- `theme.css` —— 共享主题（中性浅色仪表盘风，可按 `{{THEME}}` 换皮）。
 
 ---
 

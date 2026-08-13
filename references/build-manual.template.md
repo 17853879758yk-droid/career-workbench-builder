@@ -12,7 +12,7 @@
 
 ```
 {{USER_NAME}}       =
-{{THEME}}           = （HP 羊皮纸 / 简约浅色 / 暗色仪表盘 / 自定义）
+{{THEME}}           = （简约浅色 / 暗色仪表盘 / 柔和卡片风 / 自定义）
 {{THEME_NOTES}}     = （色调 / 字体 / 装饰偏好）
 {{AI_MODEL}}        = （GPT / Claude / 豆包 / Kimi …）
 {{JD_MODE}}         = （复制Prompt / 自动API / 两者都要(推荐)）
@@ -76,7 +76,7 @@
 ```css
 :root{
   --bg:#e8dcc0; --panel:#f6edcf; --panel2:#efe2bf;
-  --wood:#6b4e2e; --line:#d8c79a;
+  --accent:#3a6ea5; --line:#d9dee8;
   --green:#1a472a; --gold:#caa53d; --red:#740001;
   --text:#2e2113; --muted:#8a7350;
   --shadow:0 3px 0 rgba(74,51,24,.3), 0 6px 14px rgba(74,51,24,.18);
@@ -114,8 +114,8 @@ def load_config():
 
 @app.route("/")
 def index(): return send_file(os.path.join(BASE, "index.html"))
-@app.route("/theme-hp.css")
-def theme(): return send_file(os.path.join(BASE, "theme-hp.css"))
+@app.route("/theme.css")
+def theme(): return send_file(os.path.join(BASE, "theme.css"))
 
 # —— 飞书同步（核心）——
 def feishu_pull(table_id):

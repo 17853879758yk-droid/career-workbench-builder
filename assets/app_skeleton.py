@@ -41,9 +41,9 @@ def load_config():
 def index():
     return send_file(os.path.join(BASE, "index.html"))
 
-@app.route("/theme-hp.css")          # 共享主题经路由暴露，前端 @import 复用
+@app.route("/theme.css")          # 共享主题经路由暴露，前端 @import 复用
 def theme():
-    return send_file(os.path.join(BASE, "theme-hp.css"))
+    return send_file(os.path.join(BASE, "theme.css"))
 
 
 # ---------- 示例：聚合数据 ----------

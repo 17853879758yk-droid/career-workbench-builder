@@ -1,20 +1,6 @@
 ---
 name: career-workbench-builder
-description: |
-  This skill should be used when a user wants to build a personal job-search /
-  career cockpit workbench (求职工作台 / 秋招驾驶舱) — a local Flask backend plus a
-  single-page web app that consolidates their resume, profile, experiences
-  (STAR stories), application tracking, and multi-JD decision analysis into one
-  private, runnable tool. It guides WorkBuddy to (1) first ask about
-  personalization — visual theme/style, which AI model to use for JD analysis,
-  what source materials the user has, and which modules to include; (2) scaffold
-  a runnable project with a shared CSS theme and per-module JSON data; (3) avoid
-  every pitfall the original builders hit (Windows shell quoting, stale
-  dev-server ports, headless-screenshot 403s, layout overlaps, toggle-label
-  bugs); and (4) emit a portable build-manual.md so the result can be
-  replicated in any AI (GPT/Claude/豆包). Trigger on phrases like
-  "做一个求职工作台", "搭个秋招驾驶舱", "帮我建个人求职系统", "复刻你的工作台",
-  or when the user wants to share/replicate a career cockpit they saw.
+description: '求职工作台搭建器：把求职流程沉淀成一个本地可运行的 Flask+前端应用，内置岗位决策模块（支持复制 Prompt 或调用 API 两种模式），并生成可移植文档，方便分享给朋友在任何 AI 里复刻。'
 agent_created: true
 ---
 

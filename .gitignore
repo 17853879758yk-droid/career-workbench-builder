@@ -1,0 +1,11 @@
+# 个人运行时数据：绝不进仓库
+data/
+# Python 缓存
+__pycache__/
+*.pyc
+# 构建产物（可用 package_skill.py 重新生成）
+*.zip
+*.skill
+# 系统文件
+.DS_Store
+Thumbs.db

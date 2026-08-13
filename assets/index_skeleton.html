@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PROJECT_NAME}} · {{USER_NAME}} 的求职驾驶舱</title>
+<style>
+  @import url('/theme-hp.css');   /* 共享主题：改主题只改这一个文件 */
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text)}
+  /* —— 顶栏 —— */
+  header{display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--panel);
+    border-bottom:3px solid var(--wood);box-shadow:var(--shadow)}
+  header .logo{font-size:20px;font-weight:bold;color:var(--wood-d)}
+  header .who{margin-left:auto;color:var(--muted);font-size:13px}
+  /* —— 导航 —— */
+  nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 18px;background:var(--panel2);border-bottom:2px solid var(--line)}
+  nav button{font:inherit;cursor:pointer;padding:7px 13px;border:2px solid var(--wood);border-radius:10px;
+    background:var(--panel);color:var(--wood-d)}
+  nav button.active{background:var(--wood);color:#fff}
+  /* —— section 切换 —— */
+  .section{display:none;padding:18px;max-width:1100px;margin:0 auto}
+  .section.active{display:block}
+  .hint{background:var(--panel2);border:2px dashed var(--line);border-radius:12px;padding:12px 14px;
+    color:var(--muted);font-size:13px;margin-bottom:14px}
+  .btn{font:inherit;cursor:pointer;padding:7px 13px;border:2px solid var(--wood);border-radius:10px;background:var(--panel);color:var(--wood-d)}
+  .btn.sm{padding:5px 10px;font-size:13px}
+  .btn.green{background:var(--green);color:#fff;border-color:var(--green-d)}
+  .btn.orange{background:var(--orange);color:#fff;border-color:var(--orange-d)}
+  .btn.danger{background:var(--red);color:#fff;border-color:#3a0000}
+  .btn.ghost{background:transparent}
+  input,textarea,select{font:inherit;padding:7px 9px;border:2px solid var(--line);border-radius:9px;background:#fffdf6;color:var(--text)}
+  textarea{min-height:90px;width:100%}
+  /* —— subtabs —— */
+  .subtabs{display:flex;gap:6px;margin-bottom:12px}
+  .subtabs button{font:inherit;cursor:pointer;padding:6px 12px;border:2px solid var(--wood);border-radius:9px;background:var(--panel)}
+  .subtabs button.active{background:var(--wood);color:#fff}
+  /* —— JD 分析方式切换（复制 Prompt / 调 API） —— */
+  .jd-mode{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .jd-mode .seg{font:inherit;cursor:pointer;padding:6px 12px;border:2px solid var(--wood);border-radius:9px;background:var(--panel)}
+  .jd-mode .seg.active{background:var(--wood);color:#fff}
+  /* —— 折叠通用 —— */
+  .jd-toggle{cursor:pointer;color:var(--gold-d);font-size:13px;user-select:none;margin-left:auto}
+  .jd-collapse.collapsed{display:none}
+  /* —— 公司 / 岗位卡 —— */
+  .jd-co{border:2px solid var(--wood);border-radius:14px;background:var(--panel);margin-bottom:14px;padding:12px 14px;box-shadow:var(--shadow)}
+  .jd-co-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .jd-co-head .nm{font-weight:bold;font-size:15px}
+  .jd-co-head .note{color:var(--muted);font-size:12px}
+  .jd-poslist{margin:10px 0}
+  .jd-pcard{border:1.5px solid var(--line);border-radius:11px;background:var(--panel2);padding:10px 12px;margin-bottom:9px}
+  .jd-pcard .ph{display:flex;align-items:center;gap:8px}
+  .jd-pcard .t{font-weight:bold}
+  .score{margin-left:auto;font-weight:bold;padding:2px 8px;border-radius:8px;color:#fff}
+  .s-hi{background:var(--green)} .s-mid{background:var(--orange)} .s-lo{background:var(--red)}
+  .dim{font-size:13px;margin-top:5px;line-height:1.6}
+  .dim .dk{color:var(--gold-d);font-weight:bold;margin-right:4px}
+  .acts2,.acts3{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .jd-addpos{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+  .jd-add-co{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .out{white-space:pre-wrap;background:#fbf6e8;border:2px solid var(--wood);border-radius:12px;padding:12px;font-size:13px;line-height:1.7;margin-top:8px}
+  /* —— 看板 —— */
+  .jd-board-company{border:2px solid var(--wood);border-radius:14px;background:var(--panel);margin-bottom:16px;padding:14px;box-shadow:var(--shadow)}
+  .ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .ch .cnt{margin-left:auto;font-size:12px;color:var(--muted)}
+  .jd-board-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:12px}
+  .jd-bpos{border:1.5px solid var(--line);border-radius:12px;background:var(--panel2);padding:11px}
+  .jd-bpos.decided{border-color:var(--green);background:#e7f1e9}
+  .badv{display:flex;align-items:center;gap:7px;margin-top:9px;font-size:13px;cursor:pointer}
+  .badv input{width:18px;height:18px}
+  /* —— 学习清单 —— */
+  .gap-row{border:1.5px solid var(--line);border-radius:11px;background:var(--panel2);padding:10px 12px;margin-bottom:9px}
+  .gap-row .g{font-weight:bold}
+  .gap-row .src{font-size:12px;color:var(--muted);margin-top:3px}
+  .gap-row .tag{display:inline-block;background:var(--gold);color:#fff;border-radius:6px;padding:1px 7px;font-size:11px;margin-left:6px}
+  .stat{font-size:13px;color:var(--muted);margin-bottom:10px}
+  /* —— toast —— */
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--wood-d);color:#fff;
+    padding:10px 18px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">🚉 {{PROJECT_NAME}}</span>
+  <span class="who">{{USER_NAME}} 的求职驾驶舱</span>
+</header>
+
+<nav id="nav">
+  <!-- 只保留 {{MODULES}} 选中的按钮；删掉其余 -->
+  <button data-s="home" class="active">🏰 首页</button>
+  <button data-s="profile">📖 档案</button>
+  <button data-s="jdecide">🎯 岗位决策</button>
+</nav>
+
+<!-- 首页（简化示例） -->
+<section class="section active panel" id="sec-home">
+  <div class="hint">欢迎，{{USER_NAME}}。用上方导航进入各模块。这是最小骨架，按需扩展。</div>
+</section>
+
+<!-- 档案（简化示例） -->
+<section class="section panel" id="sec-profile">
+  <div class="hint">基本信息收集器（简化示例）。完整版见 module-recipes.md 的 profile 配方。</div>
+  <div id="profileBox"></div>
+</section>
+
+<!-- 岗位决策（完整示例模块，覆盖所有坑） -->
+<section class="section panel" id="sec-jdecide">
+  <div class="subtabs" id="jdTabs">
+    <button data-jt="entry" class="active">📥 JD 录入 / 分析</button>
+    <button data-jt="board">📊 岗位看板</button>
+    <button data-jt="learn">📚 学习清单</button>
+  </div>
+
+  <div id="jd-entry">
+    <div class="hint">录入岗位后，用下方开关选分析方式：①「复制 Prompt」交给 {{AI_MODEL}} 再粘回结果（零配置）；② 配置 API 后「🤖 自动生成分析」一键写回。</div>
+    <div class="jd-mode" id="jdMode">
+      <span class="note">分析方式：</span>
+      <button class="seg active" data-mode="prompt">📋 复制 Prompt 给我自己的 AI</button>
+      <button class="seg" data-mode="api">🤖 自动分析（调 API）</button>
+    </div>
+    <div class="jd-add-co">
+      <input id="jdCoName" placeholder="公司名（如 字节跳动）">
+      <input id="jdCoNote" placeholder="备注：投递限制/偏好（选填）">
+      <button class="btn sm green" id="jdAddCo">＋ 添加公司</button>
+    </div>
+    <div id="jdCoList"></div>
+  </div>
+
+  <div id="jd-board" style="display:none">
+    <div class="hint">大方块=公司，小方块=岗位。勾选「我决定投」只存本机，不写回任何云服务。</div>
+    <div id="jdBoard"></div>
+  </div>
+
+  <div id="jd-learn" style="display:none">
+    <div class="stat" id="learnStat"></div>
+    <div id="learnList"></div>
+    <button class="btn sm orange" id="exportLearn" style="margin-top:10px">📋 导出 Markdown</button>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- 工具 ----------
+function esc(s){return (s==null?"":String(s)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800);}
+function jdUid(p){return p+Date.now().toString(36)+Math.floor(Math.random()*1000);}
+function scoreCls(s){return s==null?"":(s>=8?"s-hi":s>=6?"s-mid":"s-lo");}
+function scoreTxt(a){return a&&a.analysis?a.analysis.match_score+"分":"—";}
+let JD={companies:[],schema_version:1};
+let JD_ANALYSIS_MODE="prompt";   // prompt=复制模式 / api=调 API 自动分析（运行时可切换）
+let JD_API_AVAILABLE=false;      // 后端是否检测到 api_key
+
+// 公司排序：最新创建的在最上面（created_at 倒序；无时间戳按数组位置兜底）
+function sortCompanies(list){
+  const arr=list.slice();
+  arr.forEach((c,i)=>{if(typeof c.created_at!=="number")c.created_at=i;});
+  arr.sort((a,b)=>(b.created_at||0)-(a.created_at||0));
+  return arr;
+}
+
+// ---------- 导航 ----------
+document.querySelectorAll("#nav button").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll("#nav button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    const t=b.dataset.s;
+    document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+    document.getElementById("sec-"+t).classList.add("active");
+    if(t==="profile") loadProfile();
+    if(t==="jdecide") loadJD();
+  };
+});
+// subtabs
+document.querySelectorAll("#jdTabs button").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll("#jdTabs button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    const jt=b.dataset.jt;
+    document.getElementById("jd-entry").style.display=jt==="entry"?"block":"none";
+    document.getElementById("jd-board").style.display=jt==="board"?"block":"none";
+    document.getElementById("jd-learn").style.display=jt==="learn"?"block":"none";
+    if(jt==="board") renderJDBoard();
+    if(jt==="learn") renderLearnList();
+  };
+});
+// JD 分析方式切换（复制 Prompt / 调 API）
+document.querySelectorAll("#jdMode button").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll("#jdMode button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    JD_ANALYSIS_MODE=b.dataset.mode;
+    renderJDEntry();
+  };
+});
+
+// ---------- 数据读写 ----------
+async function saveJD(){await fetch("/api/jd_analysis",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(JD)});}
+async function loadJD(){JD=await (await fetch("/api/jd_analysis")).json();renderJDEntry();}
+async function loadProfile(){const p=await (await fetch("/api/profile")).json();document.getElementById("profileBox").innerHTML=
+  `<pre style="white-space:pre-wrap">${esc(JSON.stringify(p,null,2))}</pre>`;}
+
+// ---------- 录入页（含折叠 + 一键复制 + 录入勾选） ----------
+function renderJDEntry(){
+  const wrap=document.getElementById("jdCoList");
+  if(!JD.companies.length){wrap.innerHTML=`<div class="hint">还没有公司，先在上方添加。</div>`;return;}
+  wrap.innerHTML=sortCompanies(JD.companies).map(co=>{
+    const coId=co.id;
+    return `<div class="jd-co">
+      <div class="jd-co-head">
+        <span class="nm">🏢 ${esc(co.name)}</span>
+        <span class="note">${esc(co.note||"")}</span>
+        <span class="jd-toggle" data-toggle="co-${coId}">▾ 收起</span>
+      </div>
+      <div class="jd-collapse" id="co-collapse-${coId}">
+        <div class="jd-poslist">
+          ${(co.positions||[]).map(p=>`
+            <div class="jd-pcard">
+              <div class="ph"><span class="t">${esc(p.title||"(未命名)")}</span>
+                <span class="score ${scoreCls(p.analysis?p.analysis.match_score:null)}">${scoreTxt(p)}</span></div>
+              ${p.analysis?`
+                <div class="dim"><span class="dk">一句话</span>${esc(p.analysis.summary||"")}</div>
+                <div class="dim"><span class="dk">缺口</span>${(p.analysis.gaps||[]).map(esc).join("；")}</div>`:`<div class="dim hint">尚未分析。</div>`}
+              <label class="badv">
+                <input type="checkbox" id="echeck-${p.id}" ${p.decided?"checked":""} onchange="jdToggleDecideEntry('${coId}','${p.id}',this.checked)">
+                <span>${p.decided?"决定投（已勾选）":"我决定投"}</span>
+              </label>
+              <div class="acts2"><button class="btn sm ghost" onclick="jdDelPos('${coId}','${p.id}')">🗑 删除岗位</button></div>
+            </div>`).join("") || `<div class="hint">该公司下还没有岗位。</div>`}
+        </div>
+        <div class="jd-addpos">
+          <input id="np-title-${coId}" placeholder="岗位名">
+          <textarea id="np-jd-${coId}" placeholder="粘贴该岗位 JD 全文…"></textarea>
+          <button class="btn sm green" onclick="jdSavePos('${coId}')">保存岗位</button>
+        </div>
+        ${JD_ANALYSIS_MODE==="api" ? `
+        <div class="acts3" style="margin-top:8px">
+          <button class="btn sm sparkle" onclick="jdAnalyze('${coId}')">🤖 自动生成分析</button>
+          ${JD_API_AVAILABLE ? "" : `<span class="note">未检测到 API 配置：在 data/config.json 写入 api_key（或用环境变量 JD_API_KEY）即可启用。</span>`}
+        </div>` : `
+        <div class="jd-addpos" style="margin-top:8px">
+          <button class="btn sm sparkle" onclick="jdGenPrompt('${coId}')">🪄 生成并复制</button>
+        </div>
+        <div class="out" id="prompt-${coId}" style="display:none"></div>
+        <div class="jd-collapse" id="imp-${coId}" style="display:none">
+          <textarea id="imp-ta-${coId}" placeholder="把 {{AI_MODEL}} 返回的整段 JSON 粘这里"></textarea>
+          <div class="acts3"><button class="btn sm green" onclick="jdSaveImport('${coId}')">保存导入</button></div>
+        </div>
+        <div class="acts3" style="margin-top:8px">
+          <button class="btn sm ghost" onclick="document.getElementById('imp-${coId}').style.display='block'">📤 导入结果</button>
+        </div>`}
+        <div class="acts3" style="margin-top:8px">
+          <button class="btn sm danger" onclick="jdDelCo('${coId}')">删除公司</button>
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+  bindToggles(wrap);
+}
+
+// 折叠绑定（统一处理 co / bco 前缀）
+function bindToggles(wrap){
+  wrap.querySelectorAll(".jd-toggle").forEach(el=>{
+    el.onclick=()=>{
+      const key=el.dataset.toggle;
+      const parts=key.split("-"); const kind=parts[0]; const id=parts.slice(1).join("-");
+      const target=document.getElementById(kind+"-collapse-"+id);
+      const collapsed=el.classList.toggle("collapsed");
+      if(target) target.classList.toggle("collapsed",collapsed);
+      const isCo=(kind==="co"||kind==="bco");
+      el.textContent=isCo?(collapsed?"▸ 展开":"▾ 收起"):(collapsed?"▸ 展开详情":"▾ 收起详情");
+    };
+  });
+}
+
+// 检测后端是否配置了 API（决定是否开放自动分析）
+async function loadJDMode(){
+  try{
+    const r=await fetch("/api/jd_analysis/mode"); const j=await r.json();
+    JD_API_AVAILABLE=!!j.api_available;
+  }catch(e){ JD_API_AVAILABLE=false; }
+}
+
+// 一键生成并复制 Prompt
+async function jdGenPrompt(coId){
+  const co=JD.companies.find(x=>x.id===coId); if(!co)return;
+  const r=await fetch("/api/jd_analysis/prompt",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({company:co.name,positions:co.positions||[]})});
+  const j=await r.json();
+  if(!j.ok){toast("❌ "+j.error);return;}
+  document.getElementById("prompt-"+coId).style.display="block";
+  document.getElementById("prompt-"+coId).textContent=j.prompt;
+  navigator.clipboard.writeText(j.prompt).then(()=>toast("✅ 已生成并复制到剪贴板"),()=>toast("已生成，请手动复制"));
+}
+
+// 调 API 自动分析（可选模式）
+async function jdAnalyze(coId){
+  const co=JD.companies.find(x=>x.id===coId); if(!co)return;
+  if(!JD_API_AVAILABLE){toast("⚠️ 未配置 API，请先在 data/config.json 写入 api_key（或设环境变量 JD_API_KEY）");return;}
+  toast("⏳ 正在调用 API 分析…");
+  const r=await fetch("/api/jd_analysis/analyze",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({company:co.name,positions:co.positions||[]})});
+  const j=await r.json();
+  if(!j.ok){toast("❌ "+(j.error||"分析失败"));return;}
+  toast("✅ 已自动分析并写入");
+  loadJD();
+}
+
+// 录入页勾选（同步看板）
+async function jdToggleDecideEntry(coId,pid,val){
+  const co=JD.companies.find(x=>x.id===coId); const p=(co.positions||[]).find(x=>x.id===pid);
+  if(!p)return; p.decided=val; await saveJD();
+  const bcard=document.getElementById("bpos-"+pid);
+  if(bcard){bcard.classList.toggle("decided",val);const cb=document.getElementById("bcheck-"+pid);if(cb)cb.checked=val;}
+  toast(val?"✅ 已标记决定投":"已取消");
+}
+
+// ---------- 看板页（含折叠 + 勾选 + 排序） ----------
+function renderJDBoard(){
+  const wrap=document.getElementById("jdBoard");
+  if(!JD.companies.length){wrap.innerHTML=`<div class="hint">去「📥 JD 录入 / 分析」添加并分析后，这里出现决策看板。</div>`;return;}
+  wrap.innerHTML=sortCompanies(JD.companies).map(co=>{
+    const ps=co.positions||[]; const decided=ps.filter(p=>p.decided).length;
+    return `<div class="jd-board-company">
+      <div class="ch">
+        <span class="nm">🏢 ${esc(co.name)}</span>
+        <span class="note">${esc(co.note||"")}</span>
+        <span class="cnt">已决定 ${decided}/${ps.length}</span>
+        <span class="jd-toggle" data-toggle="bco-${co.id}">▾ 收起</span>
+      </div>
+      ${co.recommendation?`<div class="dim" style="margin:8px 0"><span class="dk">🧭 跨岗位建议：</span>${esc(co.recommendation)}</div>`:""}
+      <div class="jd-collapse" id="bco-collapse-${co.id}">
+        <div class="jd-board-grid">
+          ${ps.map(p=>`
+            <div class="jd-bpos ${p.decided?"decided":""}" id="bpos-${p.id}">
+              <div class="ph"><span class="t">${esc(p.title||"(未命名)")}</span>
+                <span class="score ${scoreCls(p.analysis?p.analysis.match_score:null)}">${scoreTxt(p)}</span></div>
+              <div class="dim"><span class="dk">一句话</span>${esc(p.analysis?p.analysis.summary||"":"尚未分析")}</div>
+              <span class="jd-toggle" data-toggle="bdet-${p.id}" style="margin:6px 0;display:inline-block">▸ 展开详情</span>
+              <div class="jd-collapse collapsed" id="bdet-collapse-${p.id}">
+                <div class="dim"><span class="dk">优势</span>${(p.analysis?p.analysis.strengths:[]||[]).map(esc).join("；")}</div>
+                <div class="dim"><span class="dk">缺口</span>${(p.analysis?p.analysis.gaps:[]||[]).map(esc).join("；")}</div>
+                <div class="dim"><span class="dk">简历建议</span>${esc(p.analysis?p.analysis.resume_advice||"":"")}</div>
+              </div>
+              <label class="badv">
+                <input type="checkbox" id="bcheck-${p.id}" ${p.decided?"checked":""} onchange="jdToggleDecideBoard('${co.id}','${p.id}',this.checked)">
+                <span>${p.decided?"决定投（已勾选）":"我决定投"}</span>
+              </label>
+            </div>`).join("") || `<div class="hint">该公司还没有岗位。</div>`}
+        </div>
+      </div>
+    </div>`;
+  }).join("");
+  bindToggles(wrap);
+}
+async function jdToggleDecideBoard(coId,pid,val){
+  const co=JD.companies.find(x=>x.id===coId); const p=(co.positions||[]).find(x=>x.id===pid);
+  if(!p)return; p.decided=val; await saveJD();
+  const echeck=document.getElementById("echeck-"+pid); if(echeck)echeck.checked=val;
+  const card=document.getElementById("bpos-"+pid);
+  if(card){card.classList.toggle("decided",val);const tick=card.querySelector(".badv span");if(tick)tick.textContent=val?"决定投（已勾选）":"我决定投";}
+  toast(val?"✅ 已标记决定投":"已取消");
+}
+
+// ---------- 学习清单 ----------
+let LEARN_ITEMS=[];
+async function renderLearnList(){
+  const r=await fetch("/api/jd_analysis/learn_list"); const j=await r.json();
+  LEARN_ITEMS=j.items||[];
+  const n=LEARN_ITEMS.length;
+  document.getElementById("learnStat").textContent=`共 ${n} 项能力缺口（来自各岗位分析，可点状态跟进学习）`;
+  document.getElementById("learnList").innerHTML=LEARN_ITEMS.map((x,i)=>`
+    <div class="gap-row">
+      <div class="g">${esc(x.gap)}<span class="tag">×${x.count}</span></div>
+      <div class="src">来自：${x.sources.map(esc).join("、")}</div>
+      <div class="acts3">
+        <button class="btn sm ${x.status==='待补'?'orange':'ghost'}" onclick="setGap(${i},'待补')">待补</button>
+        <button class="btn sm ${x.status==='学习中'?'orange':'ghost'}" onclick="setGap(${i},'学习中')">学习中</button>
+        <button class="btn sm ${x.status==='已学'?'green':'ghost'}" onclick="setGap(${i},'已学')">已学</button>
+        <button class="btn sm danger" onclick="delGap(${i})">🗑 删除</button>
+      </div>
+    </div>`).join("") || `<div class="hint">还没有缺口。先去录入页分析几个岗位。</div>`;
+}
+async function setGap(i,status){
+  const it=LEARN_ITEMS[i]; if(!it)return;
+  await fetch("/api/jd_analysis/learn_list",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({gap:it.gap,status})});
+  renderLearnList(); toast("✅ 已更新");
+}
+async function delGap(i){
+  const it=LEARN_ITEMS[i]; if(!it)return;
+  if(!confirm("删除「"+it.gap+"」？"))return;
+  await fetch("/api/jd_analysis/learn_list",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({delete:it.gap})});
+  renderLearnList(); toast("🗑 已删除");
+}
+document.getElementById("exportLearn").onclick=()=>{
+  const md=LEARN_ITEMS.map(x=>`- [${x.status}] ${x.gap}（×${x.count}，来自 ${x.sources.join("、")}）`).join("\n");
+  navigator.clipboard.writeText(md).then(()=>toast("📋 已复制 Markdown"),()=>toast("复制失败"));
+};
+
+// ---------- 增删 ----------
+document.getElementById("jdAddCo").onclick=()=>{
+  const nm=document.getElementById("jdCoName").value.trim(); if(!nm){toast("请先填公司名");return;}
+  JD.companies.push({id:jdUid("c_"),name:nm,note:document.getElementById("jdCoNote").value.trim(),
+    positions:[],recommendation:"",created_at:Date.now()});   // 关键：created_at 保证最新置顶
+  document.getElementById("jdCoName").value="";document.getElementById("jdCoNote").value="";
+  saveJD(); renderJDEntry(); toast("✅ 已添加公司");
+};
+function jdDelCo(cid){JD.companies=JD.companies.filter(c=>c.id!==cid);saveJD();renderJDEntry();}
+function jdSavePos(cid){
+  const co=JD.companies.find(x=>x.id===cid); if(!co)return;
+  const t=document.getElementById("np-title-"+cid).value.trim();
+  const jd=document.getElementById("np-jd-"+cid).value.trim();
+  if(!t||!jd){toast("岗位名和 JD 都要填");return;}
+  co.positions.push({id:jdUid("p_"),title:t,jd,decided:false});
+  saveJD(); renderJDEntry(); toast("✅ 已保存岗位");
+}
+function jdDelPos(cid,pid){const co=JD.companies.find(x=>x.id===cid);co.positions=co.positions.filter(p=>p.id!==pid);saveJD();renderJDEntry();}
+async function jdSaveImport(cid){
+  const ta=document.getElementById("imp-ta-"+cid); const co=JD.companies.find(x=>x.id===cid);
+  try{
+    const obj=JSON.parse(ta.value);
+    if(Array.isArray(obj)){co.positions=obj;} // 兼容直接给 positions 数组
+    else if(obj.positions){co.positions=obj.positions;}
+    else if(Array.isArray(obj.cross_position_analysis)){ /* 由调用方解析 */ }
+    saveJD(); renderJDEntry(); toast("✅ 已导入");
+  }catch(e){toast("❌ JSON 解析失败："+e.message);}
+}
+
+// ---------- 初始化 ----------
+loadJDMode().then(loadJD);
+</script>
+</body>
+</html>

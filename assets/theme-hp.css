@@ -1,0 +1,28 @@
+/* theme-{{THEME_NAME}}.css — 共享主题（变量集中处）
+ * 工作台 index.html 与未来作品集卡片都 @import 本文件，改主题只改这一处。
+ * 原版为霍格沃茨羊皮纸风；换成你自己的调色板时只改 :root 变量即可。
+ */
+:root{
+  /* —— 背景与面板 —— */
+  --bg:#e8dcc0;          /* 页面底色 */
+  --panel:#f6edcf;       /* 卡片/面板 */
+  --panel2:#efe2bf;      /* 次级面板 */
+  /* —— 描边与木质 —— */
+  --wood:#6b4e2e;        /* 主描边 */
+  --wood-d:#4a3318;      /* 深描边 */
+  --line:#d8c79a;        /* 分隔线 */
+  /* —— 学院色（按你的主题换） —— */
+  --green:#1a472a;  --green-d:#0f331d;
+  --gold:#caa53d;   --gold-d:#8a6508;
+  --orange:#b8860b; --orange-d:#8a6508;
+  --red:#740001;    --text:#2e2113; --muted:#8a7350;
+  /* —— 优先级色（投递阶段/匹配分可用） —— */
+  --p0:#740001; --p1:#b8860b; --p2:#1a472a;
+  /* —— 阴影 —— */
+  --shadow:0 3px 0 rgba(74,51,24,.3), 0 6px 14px rgba(74,51,24,.18);
+}
+/* 字体：衬线更"羊皮纸"，换成你的风格时改 font-family */
+body{
+  font-family:"Songti SC","STSong",Georgia,"Times New Roman",serif;
+  background:var(--bg); color:var(--text);
+}

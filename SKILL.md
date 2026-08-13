@@ -1,205 +1,131 @@
 ---
 name: career-workbench-builder
-description: '本地求职工作台：把简历、个人档案、经历故事、投递进度与多岗位决策分析整合到一个私有、本地可运行的 Web 应用里。岗位决策提供完整链路——录入公司与岗位 JD → 生成分析（默认复制 Prompt 到你自己的 AI 里跑、把返回的 JSON 粘回；配置 API Key 后可一键自动调用模型分析）→ 看板横向对比多家公司的匹配度、优势与短板 → 自动聚合短板生成跨岗位学习清单。解决求职者信息分散、凭感觉投递、难做理性决策的问题。'
+description: '求职工作台搭建 Skill（飞书表格驱动）：以飞书多维表格「秋招投递记录 / 事件日程表」为唯一数据源，搭建一个本地可运行的求职驾驶舱 Web 应用（Flask + 单页前端），并配套一份飞书求职信息搜集 / 管理 Agent 的 operative prompt。覆盖岗位决策（复制 Prompt 或调 API 两种模式）、投递看板、日程日历、岗位库、简历库等模块；内置我们踩过的所有坑与用户的纠错记录。解决求职者信息分散、凭感觉投递、难做理性决策的问题。'
 agent_created: true
 ---
 
-# Career Workbench Builder（求职工作台搭建器）
+# Career Workbench Builder（求职工作台搭建器 · 飞书表格驱动）
 
-## Purpose
+> **最高原则（不可动摇）**：这个工作台的核心数据**永远来自飞书多维表格**，不是本地 JSON。
+> 任何被生成的脚手架，其岗位 / 投递 / 日程数据都必须从飞书读取、可选写回飞书；
+> 只有「个人档案」和「简历母版 PDF」默认留在本机（隐私底线）。
+> 如果你生成的骨架默认用本地 JSON 假装是数据源，那就是错的、不可用的——这是我们踩过的最大坑。
 
-Turn a messy job-search process into one private, local, runnable web app. The
-workbench keeps the user's resume, profile, experience stories, application
-tracking, and JD-vs-resume decision analysis in one place — no cloud, no
-subscription, fully customizable.
+本 Skill 帮用户把飞书里的秋招数据，变成一个**好看、可交互、本地运行**的个人仪表盘，
+同时沉淀一套**飞书求职信息搜集 / 管理 Agent** 的指令（即 `references/agent-prompt.md`），
+让 AI 能直接按规则读写飞书表、做岗位归类与跟进提醒。
 
-This skill makes that reproducible for anyone: it asks the right personalization
-questions up front, scaffolds a working Flask + SPA project from bundled assets,
-builds only the modules the user wants, dodges every known pitfall, and produces
-a portable manual so the user can re-create or share it through any AI.
+---
 
-## When to use
+## 0. 什么时候用这个 Skill
 
-- The user asks to build / scaffold / replicate a personal job-search workbench.
-- The user wants to share "how I built my career cockpit" with a friend.
-- The user is starting a fresh job hunt and wants one consolidated tracker.
+- 用户说「做一个求职工作台 / 秋招驾驶舱 / 复刻你的工作台 / 把我飞书里的求职信息做成网页」。
+- 用户已有（或准备建）一个飞书多维表格管理投递，想联动一个本地仪表盘。
+- 用户想把自己「飞书求职信息管理 Agent」的方法论固化成可复用 prompt。
 
-Do **not** use this skill for: a one-off resume edit, a single cover letter, or
-general career advice. Those are out of scope.
+---
 
-## Workflow
+## 1. 五个阶段工作流（Phase 0 → 5）
 
-Execute the phases in order. Each phase is a hard gate — do not skip the
-personalization questions, and do not skip the pitfall checklist.
+### Phase 0 — 个性化追问（必须做，且飞书是核心）
+用 AskUserQuestion 收集以下，**逐项记录为占位符**，
 
-### Phase 0 — Personalize (ask BEFORE building)
+1. **飞书数据源（核心，不可省略）**
+   - 飞书多维表格 Base 链接 / app_password（或 lark-cli 配置方式）。
+   - 用户是否已有「秋招投递记录」「事件日程表」等表；表结构参照 `references/table-schema.md`。
+   - 如果用户没有，先引导按 `references/table-schema.md` 建表，再继续。
+   - 记录为 `{{FEISHU_BASE}}` `{{FEISHU_APP_PASSWORD}}`。
 
-Use `AskUserQuestion` (or natural follow-up questions) to collect these four
-dimensions. Leave nothing as a silent default; every answer changes the code.
+2. **视觉主题 / 风格** —— HP 魔法学院风 / 星露谷风 / 简约浅色 / 暗色仪表盘 / 自定义。
+   记录为 `{{THEME}}` `{{THEME_NOTES}}`。
 
-1. **Visual theme / style.** Offer presets but allow free text:
-   - Harry-Potter / Hogwarts parchment (the original: warm parchment bg,
-     serif, house gold/red) — see `assets/theme-hp.css`
-   - Minimal light / Notion-like
-   - Dark dashboard / macOS-like
-   - User-supplied palette
-   Record the chosen theme as `{{THEME}}` and the accent colors.
+3. **岗位分析的 AI 模型** —— GPT / Claude / 豆包 / Kimi / 用户自己决定。
+   只影响 prompt 措辞与按钮文案，不影响工作台本身。记录为 `{{AI_MODEL}}`。
 
-2. **AI model for JD analysis.** Which model will the user paste the generated
-   prompt into? Options: GPT (ChatGPT), Claude, Kimi/豆包/通义, or "just give me
-   the prompt, I'll decide". This only affects the *prompt wording* and the
-   one-click-copy button label; the workbench itself stays model-agnostic.
-   Record as `{{AI_MODEL}}`.
+4. **JD 分析模式** —— 复制 Prompt（默认零配置）/ 调 API（可选）/ 两者都要（推荐）。
+   记录为 `{{JD_MODE}}`。详见 `references/module-recipes.md` 的 jdecide 段。
 
-3. **JD analysis MODE (copy-Prompt vs API).** How should the JD-decision module
-   produce its analysis? Give three options and recommend the third:
-   - **复制 Prompt（默认）**：后端拼好 Prompt，用户复制给自己的 AI，再把返回的
-     JSON 粘回。零配置、不暴露密钥，最稳。
-   - **自动调 API**：后端直接调 OpenAI 兼容接口把分析 JSON 写回（需填密钥）。
-   - **两者都要（推荐）**：骨架同时内置两种，运行时用开关切换，**默认走复制
-     Prompt**，用户想用 API 时自己填 `data/config.json` 的 `api_key` 即解锁。
-   无论选哪个，生成的 app 都内置两种模式 + 运行时开关，让用户自己决定。
-   记录为 `{{JD_MODE}}`。
+5. **已有材料** —— 求职清单 md / 飞书表 app_password / 简历 PDF / 无。记录为 `{{MATERIALS}}`。
 
-4. **Source materials the user already has.** Ask what they can provide now
-   (each becomes a data file or an upload slot):
-   - A master resume / "求职清单" markdown → becomes `data/resume_kit.md`
-   - A Feishu (飞书) multi-dimensional table of applications → enables the
-     sync module (needs `app_password`)
-   - Existing resume PDFs → resume library
-   - Nothing yet → scaffold empty, fill later
-   Record the list as `{{MATERIALS}}`.
+6. **要哪些模块（套餐 + 增减）**
+   - 极简：个人档案 + 简历库 + 投递看板
+   - 标准：+ 岗位库 + 岗位决策
+   - 全功能：+ 日程日历 + 首页
+   记录为 `{{MODULES}}` `{{PRESET_CHOICE}}`。
 
-4. **Module selection (preset + add/remove).** Present three presets, then let
-   the user add/remove individual modules:
-   - **极简 (Minimal):** Profile + Resume library + Application kanban
-   - **标准 (Standard):** + Experience library (STAR) + JD decision board
-   - **全功能 (Full):** + Calendar/schedule sync + Portfolio card + Home dashboard
-   Individual modules (each can be toggled): `home`, `calendar`, `kanban`,
-   `jobs`, `profile`, `resumes`, `jdecide` (JD decision). See
-   `references/module-recipes.md` for what each needs.
-   Record the final module set as `{{MODULES}}`.
+> 飞书 base / app_password 是**必问项**，不是可选项。遗漏它就等于忘了整个工作台的地基。
 
-Store all five as placeholders; inject them into every generated file. Never
-hardcode the original builder's name (kk/杨珂), school, or HP theme unless the
-user explicitly chose them.
+### Phase 1 — 脚手架（飞书优先）
+- 后端 `app.py`（Flask，`static_folder=None`）：只做三件事——
+  (a) 静态文件服务；(b) `/api/sync` 拉飞书两表写入本地 `cache.json`；(c) `/api/jobs/<id>/stage` 写回飞书。
+- 前端 `index.html`：单文件 SPA（内联 CSS/JS，零外部依赖），nav → `<section>` 切换。
+- 共享主题 `theme-*.css`：`:root` 变量抽出来，运行时 `@import`。
+- **默认数据来自飞书**；`cache.json` 只是本地缓存 / 离线降级，**不是真相源**。
+- 模板见 `assets/`（`app_skeleton.py` / `index_skeleton.html` / `theme-hp.css`），其中 app_skeleton 的 sync 段是占位，需按 `references/feishu-setup.md` 接真实 lark 调用。
 
-### Phase 1 — Scaffold the project
+### Phase 2 — 按所选模块构建
+依据 `{{MODULES}}` 从 `references/module-recipes.md` 取配方逐一落地：
+首页 / 日程日历 / 投递看板 / 岗位库 / 个人档案（本地）/ 简历库（本地）/ 岗位决策（飞书数据 + 两种分析模式）。
+所有岗位 / 日程类数据都走飞书；个人档案、简历母版只留本机。
 
-Create this structure in the user's chosen working directory:
+### Phase 3 — 强制避坑（必须读 `references/pitfalls.md`）
+**第一条就是元教训**：数据源认知——工作台核心是飞书表，骨架绝不能是纯本地 JSON。
+其余：API 密钥不进 git、JSON 容错解析、Windows 命令行引号、端口占用、无头截图 403、
+布局重叠、折叠开关文案 bug、ZIP Slip 等。
 
-```
-<project>/
-├── app.py                 # Flask backend (start from assets/app_skeleton.py)
-├── index.html             # single-page app (start from assets/index_skeleton.html)
-├── theme-<name>.css       # shared theme (start from assets/theme-hp.css)
-├── data/                  # all JSON + uploaded files live here, local only
-│   ├── profile.json
-│   ├── experiences.json
-│   ├── resumes_index.json
-│   └── jd_analysis.json   # only if jdecide module chosen
-└── tools/                 # optional helper scripts (port-clean, screenshot)
-```
+### Phase 4 — 运行验证
+- 启动 Flask（`port=5173`），确认 `/api/sync` 能拉到飞书数据、`cache.json` 生成。
+- 前端：看板渲染、岗位库筛选、岗位决策录入→分析→看板→学习清单全链路。
+- 用无头浏览器（Edge `--headless=new --remote-allow-origins=*` + CDP）截图核对布局，0 报错。
 
-Copy `assets/app_skeleton.py` → `app.py`, `assets/index_skeleton.html` →
-`index.html`, and the chosen theme css → `theme-<name>.css`. Replace every
-`{{...}}` placeholder (user name, theme colors, AI model label, module list)
-with the Phase-0 answers. Read `references/architecture.md` for the Flask +
-SPA pattern, the JSON read/write helpers, and the shared-theme route.
+### Phase 5 — 产出可移植文档
+生成 `build-manual.md`（模板 `references/build-manual.template.md`，所有 `{{...}}` 替换为用户答案），
+让朋友即使不用 WorkBuddy，也能把这套方法论粘到 GPT / Claude / 豆包 复刻。
+**文档里也必须写明：飞书是唯一数据源，本地 JSON 仅为缓存。**
 
-Only include nav buttons and `<section>` blocks for modules in `{{MODULES}}`.
-Delete the others from both the nav and the JS switch.
+---
 
-### Phase 2 — Build each chosen module
+## 2. 占位符协议（贯穿 Skill 与文档）
 
-For every module in `{{MODULES}}`, follow its recipe in
-`references/module-recipes.md`. Each recipe lists: the data file schema, the
-backend routes needed, the frontend section + JS, and any pitfalls specific to
-that module. Build them one at a time and keep the server restartable.
+`{{USER_NAME}}` `{{THEME}}` `{{THEME_NOTES}}` `{{AI_MODEL}}` `{{JD_MODE}}`
+`{{MATERIALS}}` `{{MODULES}}` `{{PRESET_CHOICE}}` `{{FEISHU_BASE}}` `{{FEISHU_APP_PASSWORD}}`
+`{{ACCENT_*}}`。
 
-The JD-decision module (`jdecide`) is the most valuable and the most
-bug-prone — pay special attention to its collapse/toggle logic and the
-decision-checkbox rendering described in the recipe and in
-`references/pitfalls.md`.
+Phase 0 未解析，Phase 1 替换为用户答案，可移植文档里保留为填空项留给下一个人。
 
-### Phase 3 — Obey the pitfall checklist (MANDATORY)
+---
 
-Before starting the server and before declaring done, read
-`references/pitfalls.md` and confirm every item is handled:
-- Windows shell quoting / heredoc → prefer standalone `.py` scripts over inline
-  bash for anything with Chinese or JSON.
-- Stale dev-server port → kill old Flask on the chosen port (PowerShell
-  `Stop-Process`) before each restart; old processes serve outdated routes.
-- Headless screenshot 403 → Edge/Chrome must launch with
-  `--remote-allow-origins=*`.
-- Long-label overlap → use vertical (block) layout for wide fields, not a
-  side-by-side grid.
-- Toggle-label text bug → test that "收起/展开" and "展开详情/收起详情" buttons
-  actually change state and label, including company blocks prefixed `bco-`.
-- Double-checkbox illusion → a decision tick should be plain text next to a
-  single native `<input type=checkbox>`, never an emoji (⬜/✅) that looks like a
-  second box.
-- Newest-first ordering → sort companies/items by `created_at` desc so newly
-  added entries appear on top.
+## 3. 关键参考文档（`references/`）
 
-### Phase 4 — Run & verify
+| 文件 | 作用 |
+|---|---|
+| `retrospective.md` | **最重要**：从飞书设定到工作台落地的完整复盘（功能演进 / 核心功能 / 踩坑经验 / 用户纠错 / 保留与舍弃 / 关键决策）。新会话先读它。 |
+| `feishu-setup.md` | 飞书 Base、表 ID、同步 / 写回、`app_password` / lark-cli、隐私边界、降级方案。 |
+| `table-schema.md` | 5 张表的字段、优先级枚举（小写 p0/p1/p2/待确认）、岗位方向判定表。 |
+| `agent-prompt.md` | 飞书求职信息搜集 / 管理 Agent 的完整 operative prompt（目标 / 铁律 / 方向判定 / 录入 / 链接降级 / 内推 / 拆分 / 状态下一步 / 输出格式）。 |
+| `module-recipes.md` | 各模块的构建配方（含岗位决策 6 个 bug 修复 + 两种分析模式 + 飞书同步）。 |
+| `pitfalls.md` | 全部避坑清单（环境 / 前端 / 数据·安全）+ 替代方案 + 制作建议。含「遗忘飞书」元教训。 |
+| `architecture.md` | 文件树、JSON schema、路由表（飞书为数据源）。 |
+| `build-manual.template.md` | 可移植文档模板。 |
 
-1. Kill any process on the chosen port (PowerShell).
-2. Start `app.py` with the managed venv python.
-3. `curl`/`urllib` GET `/` and the key `/api/*` routes; confirm 200 and correct
-   JSON. Avoid `curl` with inline Chinese JSON on Windows — use a small Python
-   `urllib` snippet instead.
-4. Optionally capture a headless screenshot (Edge + `--remote-allow-origins=*`)
-   to verify layout. See `tools/` pattern in pitfalls.md.
-5. Report the local URL to the user.
+> 飞书求职信息搜集 prompt 的权威原文在用户飞书文档：
+> `https://mcnub3467mno.feishu.cn/docx/XDNGdCLe9o1E6FxS6QMcP5EXn6b`
+> 其 operative 版本已固化在 `references/agent-prompt.md`。
 
-### Phase 5 — Emit the portable manual
+---
 
-After the workbench runs, write `build-manual.md` into the project root. This
-file lets the user (or a friend without WorkBuddy) replicate the workbench in
-any AI. Base it on `references/build-manual.template.md` and
-`references/pitfalls.md`:
-- Copy `build-manual.template.md` → `<project>/build-manual.md`.
-- Replace every `{{...}}` placeholder with the user's Phase-0 answers
-  (`{{USER_NAME}}`, `{{THEME}}`, `{{AI_MODEL}}`, `{{JD_MODE}}`, `{{MATERIALS}}`,
-  `{{MODULES}}`, `{{PRESET_CHOICE}}`).
-- The template already bundles the step-by-step build prompt, the pitfall
-  checklist, the alternatives section, and the build tips — so the friend can
-  paste the result into GPT/Claude/豆包 and replicate the workbench verbatim.
-Tell the user this manual is the shareable artifact for friends.
+## 4. 资源（`assets/`）
 
-## Placeholder convention
+- `app_skeleton.py` —— 可运行 Flask 后端骨架（**sync 段为飞书占位**，按 feishu-setup 接真实调用）。
+- `index_skeleton.html` —— 完整 SPA 外壳（岗位决策全套 bug 已修复；含 API 模式开关）。
+- `theme-hp.css` —— 共享主题（HP 羊皮纸风，可按 `{{THEME}}` 换皮）。
 
-Use double-brace tokens in all generated files and in the manual:
-`{{USER_NAME}}`, `{{THEME}}`, `{{AI_MODEL}}`, `{{JD_MODE}}`, `{{MATERIALS}}`,
-`{{MODULES}}`, `{{ACCENT_*}}`. During Phase 0 these are unresolved; during
-Phase 1 they are replaced with the user's answers. In the portable manual they
-stay as fill-ins for the next person.
+---
 
-## Presets reference
+## 5. 给构建者的红线
 
-| Preset | Modules |
-|--------|---------|
-| 极简 Minimal | profile, resumes, kanban |
-| 标准 Standard | + experiences, jdecide |
-| 全功能 Full | + calendar, jobs, home |
-
-The user may add/remove any module from this list.
-
-## Resources
-
-- `assets/app_skeleton.py` — minimal runnable Flask backend (JSON util + shared
-  theme route + example `/api/data`). Copy and extend per chosen modules.
-- `assets/index_skeleton.html` — single-page app shell: nav, section switching,
-  shared-theme `@import`, and one complete example module (JD decision) to copy
-  from. Replace `{{THEME}}` and trim modules.
-- `assets/theme-hp.css` — the original Hogwarts parchment theme variables; use as
-  `theme-<name>.css` or swap for the user's palette.
-- `references/architecture.md` — Flask+SPA pattern, file tree, JSON schemas,
-  route list, shared-theme route.
-- `references/module-recipes.md` — per-module build recipe (schema, routes,
-  frontend, pitfalls).
-- `references/pitfalls.md` — the complete pitfall checklist + alternative
-  approaches + build tips.
-- `references/build-manual.template.md` — the portable build-manual template
-  (with placeholders the user fills in and shares with friends).
+1. **飞书是唯一真相源**：岗位 / 投递 / 日程一律读飞书写飞书；本地 `cache.json` 只是缓存。
+2. **隐私**：个人档案、简历 PDF 只存本机，绝不写飞书 / 上公网；`app_password` 不进 git、不进分享文档。
+3. **不编造**：公司、截止时间、链接只来自飞书 / 官网核对；不足标「待补查 / 待官方核验」。
+4. **决策权留人**：工作台只记录（打勾存本机 / 写回飞书阶段），不替用户决定投不投。
+5. **增量处理省 token**：只处理新增 / 变化 / 在途 / 近 24h 邮件；已打分岗位不重跑。

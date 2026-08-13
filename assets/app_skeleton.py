@@ -15,6 +15,7 @@ PROFILE   = os.path.join(DATA, "profile.json")
 RESUME_KIT = os.path.join(DATA, "resume_kit.md")   # 用户上传的求职清单 md
 JD        = os.path.join(DATA, "jd_analysis.json")
 CONFIG    = os.path.join(DATA, "config.json")   # 可选：API 模式配置（api_key 等绝不进 git）
+CACHE    = os.path.join(DATA, "cache.json")   # 飞书同步缓存（jobs[] + events[]），仅缓存非真相源
 
 app = Flask(__name__, static_folder=None)
 
@@ -61,6 +62,34 @@ def api_profile():
         save_json(PROFILE, request.json or {})
         return jsonify({"ok": True})
     return jsonify(load_json(PROFILE, {"_fields": [], "_custom": []}))
+
+
+# ---------- 飞书同步（核心：飞书是唯一数据源） ----------
+def feishu_pull(table_id):
+    """占位：按 references/feishu-setup.md 接 lark-cli / 开放 API bitable.records.list。
+    返回该表记录列表；失败时抛异常，由 api_sync 降级用本地 cache。"""
+    # TODO: 用 load_config() 取 app_password，调用飞书开放 API 拉取 table_id 的记录
+    raise NotImplementedError("请在 feishu-setup.md 指导下接入飞书拉取逻辑")
+
+
+@app.route("/api/sync", methods=["POST"])
+def api_sync():
+    """拉飞书「秋招投递记录」+「事件日程表」写入 cache.json。失败降级用本地缓存。"""
+    try:
+        jobs = feishu_pull("tblGqhdUssyDnxjf")     # 秋招投递记录
+        events = feishu_pull("tblyDrmFAGyl3zT0")   # 事件日程表
+        save_json(CACHE, {"jobs": jobs, "events": events, "synced_at": time.time()})
+        return jsonify({"ok": True, "jobs": len(jobs), "events": len(events)})
+    except Exception as e:
+        return jsonify({"ok": False, "error": str(e)}), 502
+
+
+@app.route("/api/jobs/<rid>/stage", methods=["POST"])
+def api_stage(rid):
+    """写回飞书：仅当用户明确操作（看板拖拽 / 勾选）时调用，AI 不自主改阶段。"""
+    stage = (request.json or {}).get("stage")
+    # TODO: bitable.records.update(rid, {"投递阶段": stage})
+    return jsonify({"ok": True, "rid": rid, "stage": stage})
 
 
 # ---------- jdecide 模块 ----------

@@ -1,6 +1,6 @@
 ---
 name: career-workbench-builder
-description: '求职工作台搭建 Skill（飞书表格驱动）：以飞书多维表格「秋招投递记录 / 事件日程表」为唯一数据源，搭建一个本地可运行的求职驾驶舱 Web 应用（Flask + 单页前端），并配套一份飞书求职信息搜集 / 管理 Agent 的 operative prompt。覆盖岗位决策（复制 Prompt 或调 API 两种模式）、投递看板、日程日历、岗位库、简历库等模块；内置我们踩过的所有坑与用户的纠错记录。解决求职者信息分散、凭感觉投递、难做理性决策的问题。'
+description: '求职仪表盘搭建 Skill（飞书表格驱动）：以飞书多维表格为唯一数据源，把秋招投递 / 日程数据变成本地可运行的个人驾驶舱 Web 应用（Flask + 单页前端），含投递看板、日程日历、岗位库、简历库、岗位决策（复制 Prompt / 调 API 双模式）等模块；并配套一套可直接复用的飞书求职管理 Agent 指令（自动建表、录入、跟阶段、每日提醒）。解决求职者信息散落在微信 / 邮箱 / 各招聘平台、凭感觉投递、难做理性决策与跟进的问题。'
 agent_created: true
 ---
 
@@ -108,9 +108,10 @@ Phase 0 未解析，Phase 1 替换为用户答案，可移植文档里保留为�
 | `architecture.md` | 文件树、JSON schema、路由表（飞书为数据源）。 |
 | `build-manual.template.md` | 可移植文档模板。 |
 
-> 飞书求职信息搜集 prompt 的权威原文在用户飞书文档：
-> `https://mcnub3467mno.feishu.cn/docx/XDNGdCLe9o1E6FxS6QMcP5EXn6b`
-> 其 operative 版本已固化在 `references/agent-prompt.md`。
+> 飞书求职信息搜集 prompt 的**通用版 v2 模板原文**（作者飞书文档
+> `https://mcnub3467mno.feishu.cn/docx/XDNGdCLe9o1E6FxS6QMcP5EXn6b`）已**完整并入**
+> `references/agent-prompt.md`，并在文末附 kk 实例增强（方向判定 / 铁律 / 录入规则）。
+> 该文档顶部写明了 Skill 使用顺序：**先建飞书表 + 配 Agent，再建本地工作台**。
 
 ---
 
